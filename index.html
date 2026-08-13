@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧运营商 360° 客户画像与随销推荐系统</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ECharts CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        },
+                        darkbg: '#0b1329',
+                        cardbg: '#131f3d',
+                        bordercolor: '#1e2d54'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b1329;
+            color: #f8fafc;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", sans-serif;
+        }
+        .glass-panel {
+            background: rgba(19, 31, 61, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glow-border {
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.15);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b1329;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e2d54;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-3 md:p-6 flex flex-col justify-between">
+
+    <!-- Top Navigation / Header Bar -->
+    <header class="glass-panel rounded-2xl p-4 mb-6 flex flex-col md:flex-row justify-between items-center gap-4 border-b border-indigo-500/20">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-cyan-400 flex items-center justify-center text-white text-xl font-bold shadow-lg shadow-indigo-500/30">
+                <i class="fa-solid fa-headset"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-white via-indigo-200 to-cyan-300 bg-clip-text text-transparent">
+                    智慧运营商 360° 客户画像与随销推荐系统
+                </h1>
+                <p class="text-xs text-slate-400 flex items-center gap-2">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    实时随销决策引擎 v4.2
+                </p>
+            </div>
+        </div>
+
+        <!-- Demo User Switcher -->
+        <div class="flex items-center gap-3 w-full md:w-auto">
+            <span class="text-xs text-slate-400 whitespace-nowrap"><i class="fa-solid fa-user-gear mr-1"></i>切换示例客户:</span>
+            <select id="userSelector" onchange="switchUser(this.value)" class="bg-slate-900/90 border border-indigo-500/30 text-indigo-200 text-sm rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 p-2.5 w-full md:w-64 outline-none cursor-pointer">
+                <option value="user1">张伟 (宽带质差/高端家庭)</option>
+                <option value="user2">李娜 (流量高消耗/年轻族)</option>
+                <option value="user3">王建国 (合约到期/低带低消费)</option>
+            </select>
+        </div>
+        <div class="relative hidden md:block">
+                    <input type="text" placeholder="输入手机号/账号查询..." class="bg-white/10 text-white text-xs placeholder-blue-200 pl-8 pr-3 py-1.5 rounded-lg border border-white/20 focus:outline-none focus:bg-white/20 w-44">
+                    <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2 text-blue-200 text-xs"></i>
+         </div>
+    </header>
+
+    <main class="space-y-6 flex-1">
+
+        <!-- SECTION 1: 顶部 - 用户基础信息 (User Basic Profile) -->
+        <section class="glass-panel rounded-2xl p-5 relative overflow-hidden">
+            <!-- Background Decorative Lighting -->
+            <div class="absolute -right-10 -top-10 w-48 h-48 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute left-1/3 -bottom-10 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-700/50">
+                <div class="flex items-center gap-2">
+                    <span class="w-1.5 h-4 bg-indigo-500 rounded-full"></span>
+                    <h2 class="text-base font-semibold text-slate-100 flex items-center gap-2">
+                        <i class="fa-solid fa-address-card text-indigo-400"></i> 用户基础信息
+                    </h2>
+                </div>
+                <div class="flex gap-2">
+                    <span id="userVIP" class="px-2.5 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg text-xs font-medium flex items-center gap-1">
+                        <i class="fa-solid fa-crown text-amber-400"></i> 黄金VIP客户
+                    </span>
+                    <span id="userStatus" class="px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-lg text-xs font-medium flex items-center gap-1">
+                        <i class="fa-solid fa-signal"></i> 状态正常
+                    </span>
+                </div>
+            </div>
+
+            <!-- Basic Info Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- 姓名 -->
+                <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 shrink-0">
+                        <i class="fa-solid fa-user text-lg"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs text-slate-400">客户姓名</p>
+                        <p id="userName" class="text-sm font-bold text-slate-100 truncate">张伟</p>
+                    </div>
+                </div>
+
+                <!-- 账号 -->
+                <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 shrink-0">
+                        <i class="fa-solid fa-id-card text-lg"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs text-slate-400">主卡账号 / 宽带账号</p>
+                        <p id="userAccount" class="text-sm font-bold text-slate-100 truncate">KD8849102938</p>
+                    </div>
+                </div>
+
+                <!-- 联系电话 -->
+                <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
+                        <i class="fa-solid fa-phone text-lg"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs text-slate-400">联系电话</p>
+                        <p id="userPhone" class="text-sm font-bold text-slate-100 truncate">138-8839-2011</p>
+                    </div>
+                </div>
+
+                <!-- 家庭地址 -->
+                <div class="bg-slate-900/60 p-3.5 rounded-xl border border-slate-800 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 shrink-0">
+                        <i class="fa-solid fa-location-dot text-lg"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs text-slate-400">家庭地址</p>
+                        <p id="userAddress" class="text-sm font-bold text-slate-100 truncate" title="北京市朝阳区望京街道望京东路8号院2号楼1503">
+                            北京市朝阳区望京街道望京东路8号院2号楼1503
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Telecom Meta Badges bar -->
+            <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap gap-4 text-xs text-slate-300">
+                <div class="flex items-center gap-1.5"><span class="text-slate-500">当前套餐:</span> <span id="userPlan" class="font-medium text-indigo-300">5G全家享199元融合套餐</span></div>
+                <div class="flex items-center gap-1.5"><span class="text-slate-500">网龄:</span> <span id="userTenure" class="font-medium text-slate-200">5年8个月</span></div>
+                <div class="flex items-center gap-1.5"><span class="text-slate-500">近3月ARPU:</span> <span id="userARPU" class="font-medium text-emerald-400">￥218.5 /月</span></div>
+                <div class="flex items-center gap-1.5"><span class="text-slate-500">终端型号:</span> <span id="userDevice" class="font-medium text-slate-200">iPhone 14 Pro Max (5G)</span></div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: 中部 - 六维画像图 (6-Dimension Radar Chart) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left: Radar Chart Canvas (7 cols) -->
+            <div class="lg:col-span-7 glass-panel rounded-2xl p-5 flex flex-col justify-between">
+                <div class="flex justify-between items-center mb-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-1.5 h-4 bg-cyan-500 rounded-full"></span>
+                        <h2 class="text-base font-semibold text-slate-100 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-cyan-400"></i> 六维客户画像分析图
+                        </h2>
+                    </div>
+                    <span class="text-xs text-slate-400 bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-700">
+                        <i class="fa-solid fa-microchip text-indigo-400 mr-1"></i>大数据AI评估引擎
+                    </span>
+                </div>
+
+                <!-- Radar Container -->
+                <div class="w-full h-80 my-auto relative">
+                    <div id="radarChart" class="w-full h-full"></div>
+                </div>
+
+                <div class="flex justify-center gap-6 text-xs text-slate-400 pt-2 border-t border-slate-800">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle text-xs text-indigo-500"></i> 当前用户得分 (0-100)</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-circle text-xs text-slate-600"></i> 区域均值参考</span>
+                </div>
+            </div>
+
+            <!-- Right: 6 Dimension Breakdown Detail Cards (5 cols) -->
+            <div class="lg:col-span-5 glass-panel rounded-2xl p-5 flex flex-col justify-between">
+                <div class="flex items-center gap-2 mb-3 pb-2 border-b border-slate-700/50">
+                    <span class="w-1.5 h-4 bg-purple-500 rounded-full"></span>
+                    <h3 class="text-base font-semibold text-slate-100">维度精准画像诊断</h3>
+                </div>
+
+                <div id="dimensionList" class="space-y-2.5 my-auto">
+                    <!-- Dimension items dynamic JS render -->
+                </div>
+
+                <div class="mt-3 p-2.5 bg-indigo-950/40 border border-indigo-500/20 rounded-xl flex items-center gap-3">
+                    <i class="fa-solid fa-lightbulb text-amber-400 text-lg shrink-0 ml-1"></i>
+                    <p id="radarInsightSummary" class="text-xs text-indigo-200 leading-relaxed">
+                        加载中...
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: 下部 - TOP2产品推荐和话术建议 (Product Recommendations & Pitch Scripts) -->
+        <section class="glass-panel rounded-2xl p-5 border-t-2 border-t-indigo-500">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-5 pb-3 border-b border-slate-700/50">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-1.5 h-4 bg-emerald-500 rounded-full"></span>
+                        <h2 class="text-base font-bold text-slate-100 flex items-center gap-2">
+                            <i class="fa-solid fa-bullseye text-emerald-400"></i> 智能随销精准推荐 (TOP 2)
+                        </h2>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-1">综合六维特征、历史履约与质差事件自动匹配的高转化营销策略</p>
+                </div>
+                <span class="bg-indigo-500/10 text-indigo-300 border border-indigo-500/30 text-xs px-3 py-1.5 rounded-xl flex items-center gap-2">
+                    <i class="fa-solid fa-bolt text-amber-400"></i> 预计最高转化率: <strong id="topConversionRate" class="text-emerald-400 text-sm">92%</strong>
+                </span>
+            </div>
+
+            <!-- TOP 2 Product Cards Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6" id="recommendationCards">
+                <!-- Rendered by JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-6 text-center text-xs text-slate-500 py-2 border-t border-slate-800/80">
+        智慧运营商 Demo 版权所有 © 2026 | 融合AI随销引擎系统
+    </footer>
+
+    <script>
+        // Demo Data Repository for 3 Users
+        const userDataStore = {
+            user1: {
+                name: "张伟",
+                account: "KD8849102938",
+                phone: "138-8839-2011",
+                address: "北京市朝阳区望京街道望京东路8号院2号楼1503",
+                vip: "黄金VIP客户",
+                status: "状态正常",
+                plan: "5G全家享199元融合套餐",
+                tenure: "5年8个月",
+                arpu: "￥218.5 /月",
+                device: "iPhone 14 Pro Max (5G)",
+                radarValues: [70, 88, 92, 65, 85, 90], // [应用偏好, 体验质差, 带宽需求, 流量需求, 终端能力, 消费能力]
+                dimensionDetails: [
+                    { name: "应用偏好", score: 70, tag: "超清视频 / 云游戏", desc: "主使用腾讯视频4K、云游戏与智能家居控制" },
+                    { name: "体验质差", score: 88, tag: "高质差警告", desc: "近30天测速延迟高、Wi-Fi穿墙信号衰减严重(卡顿12次)" },
+                    { name: "带宽需求", score: 92, tag: "极高扩展需求", desc: "当前仅300M带宽，接入设备18台，严重过载" },
+                    { name: "流量需求", score: 65, tag: "流量充裕", desc: "月均使用35GB/套内60GB，无超额风险" },
+                    { name: "终端能力", score: 85, tag: "支持Wi-Fi 6", desc: "主力终端均支持WiFi6及千兆并发" },
+                    { name: "消费能力", score: 90, tag: "高价值客户", desc: "无欠费记录，具备极强加价升级意愿" }
+                ],
+                insightSummary: "诊断分析：客户属于高消费能力但宽带体验严重质差群体（300M带18台设备）。受Wi-Fi覆盖与带宽限制，卡顿频发，首推全屋光宽带FTTR升级。",
+                topProducts: [
+                    {
+                        rank: "TOP 1 强烈推荐",
+                        rankBg: "bg-gradient-to-r from-amber-500 to-rose-500",
+                        matchScore: "96%",
+                        name: "千兆 FTTR 全屋光宽带组网升级包",
+                        price: "￥30 / 月",
+                        originalPrice: "￥60/月",
+                        tags: ["主推质差攻坚", "全屋Wi-Fi 6无缝漫游", "主从光猫赠送"],
+                        triggerReason: "系统检测到近期宽带多次质差上报，且家庭连接设备高达18台。",
+                        scriptTitle: "话术推荐一 (体验痛点切入法)",
+                        script: "“张先生您好！系统检测到您家当前的300M宽带连接了18台设备，近期晚上看视频和玩游戏时是不是偶尔会有卡顿？我们现在针对老客户推出【FTTR全屋光纤组网】优惠，每月只需加30元，直接升至1000M光纤，并且免费上门部署主从光猫，实现全屋无死角满格Wi-Fi，彻底解决卡顿，今天预约明天就能上门安装，您看帮您登记一下吗？”"
+                    },
+                    {
+                        rank: "TOP 2 补充推荐",
+                        rankBg: "bg-gradient-to-r from-indigo-500 to-cyan-500",
+                        matchScore: "88%",
+                        name: "5G全家享副卡与全屋智能看家安防组组包",
+                        price: "￥15 / 月",
+                        originalPrice: "￥30/月",
+                        tags: ["智能摄像头", "云存储", "家庭共享"],
+                        triggerReason: "用户对智能家居应用偏好较高，具备家庭安防升级潜力。",
+                        scriptTitle: "话术推荐二 (家庭关怀切入法)",
+                        script: "“张先生，考虑到您家户型较大且常有老人孩子在家，我们当前有个‘智慧看家’限时福利：每月仅加15元，即送一台高清夜视智能摄像头+365天云存储，手机随时能看家防盗，还能双向语音对讲，非常划算，需要为您附赠安装吗？”"
+                    }
+                ]
+            },
+            user2: {
+                name: "李娜",
+                account: "189-9920-1102",
+                phone: "189-9920-1102",
+                address: "北京市海淀区中关村南大街1号院4号楼602",
+                vip: "银卡客户",
+                status: "状态正常",
+                plan: "5G畅享 99元单卡套餐",
+                tenure: "2年10个月",
+                arpu: "￥135.0 /月",
+                device: "小米 13 Pro (5G)",
+                radarValues: [95, 30, 40, 96, 90, 75], // 应用偏好, 体验质差, 带宽需求, 流量需求, 终端能力, 消费能力
+                dimensionDetails: [
+                    { name: "应用偏好", score: 95, tag: "抖音 / 小红书 / 户外直播", desc: "高频使用短视频、高清直播及社媒应用" },
+                    { name: "体验质差", score: 30, tag: "网络顺畅", desc: "基站信号良好，极少报告网络问题" },
+                    { name: "带宽需求", score: 40, tag: "无宽带", desc: "暂未办理家庭宽带或使用租房公共网络" },
+                    { name: "流量需求", score: 96, tag: "流量严重超额", desc: "套内30GB，近3个月平均超额消耗25GB/月" },
+                    { name: "终端能力", score: 90, tag: "5G旗舰终端", desc: "5G网速支持极佳" },
+                    { name: "消费能力", score: 75, tag: "中高消费意愿", desc: "每月额外购买流量包花费超40元" }
+                ],
+                insightSummary: "诊断分析：客户属于高流量消耗年轻群体，每月因流量超出额外支付较高费用。首推升档至大流量主副卡共享融合套餐，降本增量。",
+                topProducts: [
+                    {
+                        rank: "TOP 1 强烈推荐",
+                        rankBg: "bg-gradient-to-r from-amber-500 to-rose-500",
+                        matchScore: "98%",
+                        name: "5G 升级版 159元星卡流量升级包 (含100GB+千兆宽带)",
+                        price: "￥159 / 月 (加￥60)",
+                        originalPrice: "￥199/月",
+                        tags: ["流量翻倍", "100GB高速流量", "赠送千兆宽带"],
+                        triggerReason: "连续3个月产生高额流量额外叠加包费用(平均加购￥45)。",
+                        scriptTitle: "话术推荐一 (省钱划算切入法)",
+                        script: "“李女士您好，查看到您上个月单独买流量包就多花了45元。我们现在有一个专属升级政策：将套餐升至159元星卡套餐，每月直接包含100G超大流量，还免费送您一条千兆家庭宽带！算下来比您现在‘原套餐+买流量’还要划算，而且流量再也不用省着用，今天帮您一键升档好吗？”"
+                    },
+                    {
+                        rank: "TOP 2 补充推荐",
+                        rankBg: "bg-gradient-to-r from-indigo-500 to-cyan-500",
+                        matchScore: "85%",
+                        name: "5G 极速流量加油包 20GB/月定向加量",
+                        price: "￥19.9 / 月",
+                        originalPrice: "￥40/月",
+                        tags: ["即时生效", "短视频免流", "无长期合约"],
+                        triggerReason: "若用户暂不愿大幅提升月租，退而求其次推荐定向流量包。",
+                        scriptTitle: "话术推荐二 (低门槛补充法)",
+                        script: "“李女士，如果您暂时不打算改主套餐，我为您申请了一个针对抖音和小红书的定向19.9元20GB月度流量包，比您直接买日租卡划算一半以上，随时可关，您看先帮您开通这个月试试吗？”"
+                    }
+                ]
+            },
+            user3: {
+                name: "王建国",
+                account: "KD0755839210",
+                phone: "135-1029-3847",
+                address: "北京市朝阳区望京街道望京东路12号院1号楼1107",
+                vip: "普通客户",
+                status: "合约即将在15天内到期",
+                plan: "老用户 79元融合宽带套餐 (50M)",
+                tenure: "7年2个月",
+                arpu: "￥79.0 /月",
+                device: "华为畅享 20 (4G/5G)",
+                radarValues: [45, 75, 80, 50, 40, 55], // 应用偏好, 体验质差, 带宽需求, 流量需求, 终端能力, 消费能力
+                dimensionDetails: [
+                    { name: "应用偏好", score: 45, tag: "新闻 / 电视看剧", desc: "主要用于 IPTV 电视看剧及微信聊天" },
+                    { name: "体验质差", score: 75, tag: "老旧设备质差", desc: "百兆老旧光猫导致IPTV电视偶尔缓冲" },
+                    { name: "带宽需求", score: 80, tag: "50M提速需求", desc: "50M旧带宽难以满足当前高清电视需求" },
+                    { name: "流量需求", score: 50, tag: "流量够用", desc: "月均使用15GB，主要在家用Wi-Fi" },
+                    { name: "终端能力", score: 40, tag: "老旧终端", desc: "不支持Wi-Fi6" },
+                    { name: "消费能力", score: 55, tag: "价格敏感", desc: "对价格变动敏感，需突出高性价比" }
+                ],
+                insightSummary: "诊断分析：老网龄客户，合约即将到期，存在流失风险。当前50M带宽过低且设备老旧导致电视缓冲。宜采用“平价/微加价续约提速”策略保留客户。",
+                topProducts: [
+                    {
+                        rank: "TOP 1 强烈推荐",
+                        rankBg: "bg-gradient-to-r from-amber-500 to-rose-500",
+                        matchScore: "94%",
+                        name: "老客感恩续约包：79元平价升级300M + 换新光猫",
+                        price: "￥79 / 月 (加￥0)",
+                        originalPrice: "￥99/月",
+                        tags: ["合约续签防流失", "免费升300M", "免费换新光猫"],
+                        triggerReason: "合约15天内到期，且50M老带宽导致IPTV观看卡顿。",
+                        scriptTitle: "话术推荐一 (老客关怀提速法)",
+                        script: "“王叔叔您好！感谢您陪伴我们7年了！查到您的老合约马上到期，专门为您申请了【老客免费升级福利】：保持您现在79元月租不变，直接把您家现在的50M老宽带免费提升到300M！再免费派师傅上门把您那个用了好几年的旧光猫换成全新的，以后看电视再也不会卡了！今天帮您把续约办理上好吗？”"
+                    },
+                    {
+                        rank: "TOP 2 补充推荐",
+                        rankBg: "bg-gradient-to-r from-indigo-500 to-cyan-500",
+                        matchScore: "82%",
+                        name: "99元老客特惠包：500M宽带 + 4K高清超清电视盒",
+                        price: "￥99 / 月 (加￥20)",
+                        originalPrice: "￥129/月",
+                        tags: ["微加价升级", "500M极速", "4K电视机顶盒"],
+                        triggerReason: "尝试微幅提升ARPU值，提供极高性价比电视体验。",
+                        scriptTitle: "话术推荐二 (微增价值引导法)",
+                        script: "“王叔叔，如果您想让看电视画质更清晰，只要每天多花7毛钱（每月加20元），宽带能直接飙升到500M，还送您一台最新的4K超清电视机顶盒，精彩大片免费看，非常划算！”"
+                    }
+                ]
+            }
+        };
+
+        // ECharts Instance global var
+        let radarChartInstance = null;
+
+        // Dimensions labels array
+        const dimensionNames = ["应用偏好", "体验质差", "带宽需求", "流量需求", "终端能力", "消费能力"];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initRadarChart();
+            switchUser('user1'); // Default show user 1
+
+            // Responsive chart resizing
+            window.addEventListener('resize', () => {
+                if (radarChartInstance) {
+                    radarChartInstance.resize();
+                }
+            });
+        });
+
+        // Initialize ECharts Radar
+        function initRadarChart() {
+            const chartDom = document.getElementById('radarChart');
+            radarChartInstance = echarts.init(chartDom);
+        }
+
+        // Update Radar Chart data
+        function updateRadarChart(values) {
+            const option = {
+                color: ['#6366f1', '#64748b'],
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: '#131f3d',
+                    borderColor: '#374151',
+                    textStyle: { color: '#f3f4f6' }
+                },
+                radar: {
+                    indicator: [
+                        { name: '应用偏好', max: 100 },
+                        { name: '体验质差', max: 100 },
+                        { name: '带宽需求', max: 100 },
+                        { name: '流量需求', max: 100 },
+                        { name: '终端能力', max: 100 },
+                        { name: '消费能力', max: 100 }
+                    ],
+                    shape: 'polygon',
+                    splitNumber: 4,
+                    axisName: {
+                        color: '#94a3b8',
+                        fontSize: 12,
+                        fontWeight: 'bold',
+                        padding: [3, 5]
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: [
+                                'rgba(99, 102, 241, 0.1)',
+                                'rgba(99, 102, 241, 0.2)',
+                                'rgba(99, 102, 241, 0.3)',
+                                'rgba(99, 102, 241, 0.4)'
+                            ].reverse()
+                        }
+                    },
+                    splitArea: {
+                        show: true,
+                        areaStyle: {
+                            color: ['rgba(15, 23, 42, 0.6)', 'rgba(30, 41, 59, 0.4)']
+                        }
+                    },
+                    axisLine: {
+                        lineStyle: {
+                            color: 'rgba(99, 102, 241, 0.3)'
+                        }
+                    }
+                },
+                series: [
+                    {
+                        name: '客户六维能力与需求画像',
+                        type: 'radar',
+                        data: [
+                            {
+                                value: values,
+                                name: '当前客户得分',
+                                symbol: 'circle',
+                                symbolSize: 6,
+                                itemStyle: {
+                                    color: '#818cf8'
+                                },
+                                areaStyle: {
+                                    color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                        { offset: 0, color: 'rgba(99, 102, 241, 0.6)' },
+                                        { offset: 1, color: 'rgba(6, 182, 212, 0.2)' }
+                                    ])
+                                },
+                                lineStyle: {
+                                    width: 3,
+                                    color: '#6366f1'
+                                }
+                            },
+                            {
+                                value: [50, 40, 50, 50, 50, 50],
+                                name: '网内平均参考值',
+                                symbol: 'none',
+                                lineStyle: {
+                                    width: 1.5,
+                                    type: 'dashed',
+                                    color: '#64748b'
+                                },
+                                areaStyle: {
+                                    color: 'rgba(100, 116, 139, 0.05)'
+                                }
+                            }
+                        ]
+                    }
+                ]
+            };
+            radarChartInstance.setOption(option);
+        }
+
+        // Switch user and update UI elements
+        function switchUser(userKey) {
+            const data = userDataStore[userKey];
+            if (!data) return;
+
+            // 1. Update Section 1: Basic Info
+            document.getElementById('userName').innerText = data.name;
+            document.getElementById('userAccount').innerText = data.account;
+            document.getElementById('userPhone').innerText = data.phone;
+            document.getElementById('userAddress').innerText = data.address;
+            document.getElementById('userAddress').title = data.address;
+            document.getElementById('userVIP').innerHTML = `<i class="fa-solid fa-crown text-amber-400 mr-1"></i> ${data.vip}`;
+            document.getElementById('userStatus').innerHTML = `<i class="fa-solid fa-signal mr-1"></i> ${data.status}`;
+            
+            if (data.status.includes('到期')) {
+                document.getElementById('userStatus').className = "px-2.5 py-1 bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-medium flex items-center gap-1 animate-pulse";
+            } else {
+                document.getElementById('userStatus').className = "px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-lg text-xs font-medium flex items-center gap-1";
+            }
+
+            document.getElementById('userPlan').innerText = data.plan;
+            document.getElementById('userTenure').innerText = data.tenure;
+            document.getElementById('userARPU').innerText = data.arpu;
+            document.getElementById('userDevice').innerText = data.device;
+
+            // 2. Update Section 2: Radar Chart & Dimensions
+            updateRadarChart(data.radarValues);
+            renderDimensionDetails(data.dimensionDetails);
+            document.getElementById('radarInsightSummary').innerText = data.insightSummary;
+
+            // 3. Update Section 3: Recommendations & Pitch Scripts
+            renderRecommendationCards(data.topProducts);
+            document.getElementById('topConversionRate').innerText = data.topProducts[0].matchScore;
+        }
+
+        // Render right-side breakdown list for Section 2
+        function renderDimensionDetails(details) {
+            const container = document.getElementById('dimensionList');
+            container.innerHTML = details.map((item) => {
+                // Determine bar color based on score
+                let barColor = 'bg-indigo-500';
+                if (item.name === '体验质差' && item.score > 70) barColor = 'bg-rose-500';
+                else if (item.score >= 80) barColor = 'bg-emerald-400';
+                else if (item.score < 50) barColor = 'bg-amber-400';
+
+                return `
+                    <div class="bg-slate-900/50 p-2.5 rounded-xl border border-slate-800/80">
+                        <div class="flex justify-between items-center mb-1 text-xs">
+                            <span class="font-semibold text-slate-200 flex items-center gap-1.5">
+                                ${item.name}
+                                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 border border-indigo-500/20 font-normal">
+                                    ${item.tag}
+                                </span>
+                            </span>
+                            <span class="font-mono font-bold text-slate-100">${item.score}<span class="text-[10px] text-slate-500">/100</span></span>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden mb-1">
+                            <div class="${barColor} h-1.5 rounded-full transition-all duration-700" style="width: ${item.score}%"></div>
+                        </div>
+                        <p class="text-[11px] text-slate-400 truncate">${item.desc}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render Recommendation Product Cards
+        function renderRecommendationCards(products) {
+            const container = document.getElementById('recommendationCards');
+            container.innerHTML = products.map((prod, idx) => {
+                return `
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 flex flex-col justify-between hover:border-indigo-500/50 transition-all duration-300 glow-border relative">
+                        <!-- Top Header info -->
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <span class="${prod.rankBg} text-white text-xs font-bold px-3 py-1 rounded-full shadow-md">
+                                    ${prod.rank}
+                                </span>
+                                <div class="text-xs text-slate-400">
+                                    AI 匹配度: <strong class="text-emerald-400 text-sm font-bold">${prod.matchScore}</strong>
+                                </div>
+                            </div>
+
+                            <!-- Product Title & Tariff -->
+                            <div class="mb-3">
+                                <h3 class="text-base font-bold text-slate-100">${prod.name}</h3>
+                                <div class="flex items-baseline gap-2 mt-1">
+                                    <span class="text-lg font-extrabold text-amber-400">${prod.price}</span>
+                                    <span class="text-xs text-slate-500 line-through">${prod.originalPrice}</span>
+                                </div>
+                            </div>
+
+                            <!-- Tags -->
+                            <div class="flex flex-wrap gap-1.5 mb-3">
+                                ${prod.tags.map(t => `<span class="text-[11px] bg-slate-800 text-indigo-200 px-2 py-0.5 rounded border border-slate-700">${t}</span>`).join('')}
+                            </div>
+
+                            <!-- Trigger logic -->
+                            <div class="p-2.5 rounded-lg bg-indigo-950/30 border border-indigo-900/40 text-xs text-indigo-300 mb-4">
+                                <i class="fa-solid fa-bolt text-amber-400 mr-1"></i><strong>推荐触发逻辑:</strong> ${prod.triggerReason}
+                            </div>
+
+                            <!-- Pitch Script Box -->
+                            <div class="bg-slate-950/80 rounded-xl p-3 border border-slate-800 relative group">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-xs font-semibold text-emerald-400 flex items-center gap-1">
+                                        <i class="fa-solid fa-comment-dots"></i> ${prod.scriptTitle}
+                                    </span>
+                                    <div class="flex gap-2">
+                                        <button onclick="readScript('scriptText_${idx}')" title="AI朗读试听" class="text-xs bg-slate-800 hover:bg-slate-700 text-indigo-300 px-2 py-1 rounded transition">
+                                            <i class="fa-solid fa-volume-high"></i> 试听
+                                        </button>
+                                        <button onclick="copyScript('scriptText_${idx}')" title="复制话术" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-2 py-1 rounded transition flex items-center gap-1">
+                                            <i class="fa-solid fa-copy"></i> 复制话术
+                                        </button>
+                                    </div>
+                                </div>
+                                <p id="scriptText_${idx}" class="text-xs text-slate-300 leading-relaxed italic bg-slate-900/40 p-2.5 rounded-lg border border-slate-800/60">
+                                    ${prod.script}
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Action buttons -->
+                        <div class="mt-4 pt-3 border-t border-slate-800/80 flex gap-2">
+                            <button onclick="showToast('已成功记录推荐意向!')" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 rounded-lg transition text-center">
+                                <i class="fa-solid fa-check mr-1"></i> 用户有意向
+                            </button>
+                            <button onclick="showToast('已标记稍后推送短信')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs py-2 px-3 rounded-lg transition">
+                                <i class="fa-solid fa-paper-plane mr-1"></i> 发送短信
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Copy Pitch Script to Clipboard
+        function copyScript(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                showToast("话术已成功复制到剪贴板！");
+            }).catch(() => {
+                showToast("复制失败，请手动选择复制。");
+            });
+        }
+
+        // Simple TTS voice reading using Web Speech API
+        function readScript(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop current playing speech
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 1.0;
+                window.speechSynthesis.speak(utterance);
+                showToast("正在为您播放话术示范语音...");
+            } else {
+                showToast("当前浏览器不支持语音播报功能");
+            }
+        }
+
+        // Toast notification helper
+        function showToast(msg) {
+            const existing = document.getElementById('customToast');
+            if (existing) existing.remove();
+
+            const toast = document.createElement('div');
+            toast.id = 'customToast';
+            toast.className = 'fixed bottom-8 right-8 bg-indigo-600 text-white text-xs px-4 py-2.5 rounded-xl shadow-2xl border border-indigo-400 z-50 flex items-center gap-2 animate-bounce';
+            toast.innerHTML = `<i class="fa-solid fa-circle-info"></i> ${msg}`;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                if (toast) toast.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
