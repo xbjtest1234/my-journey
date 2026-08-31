@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>装维随销助手 - 移动端演示</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f6ff',
+                            100: '#e0edff',
+                            500: '#0052d9',
+                            600: '#0040ab',
+                            700: '#003185'
+                        },
+                        danger: {
+                            light: '#fef2f2',
+                            border: '#fecaca',
+                            text: '#dc2626'
+                        },
+                        success: {
+                            light: '#f0fdf4',
+                            border: '#bbf7d0',
+                            text: '#16a34a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f3f4f6;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        /* Phone frame wrapper for desktop viewing comfort */
+        .app-container {
+            max-width: 430px;
+            min-height: 100vh;
+            margin: 0 auto;
+            background: #ffffff;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Pulse loading keyframe */
+        @keyframes scanLine {
+            0% { top: 0%; opacity: 0.8; }
+            50% { opacity: 1; }
+            100% { top: 100%; opacity: 0.2; }
+        }
+        .scan-animation {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #0052d9, transparent);
+            animation: scanLine 1.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="flex justify-center bg-gray-100 min-h-screen">
+
+<div class="app-container">
+    <!-- Status Bar / Header Header -->
+    <header class="bg-brand-500 text-white p-3 pt-4 sticky top-0 z-30 shadow-sm">
+        <div class="flex justify-between items-center mb-2">
+            <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-headset text-lg"></i>
+                <h1 class="font-bold text-base tracking-wide">装维随销助手</h1>
+                <span class="text-xs bg-white/20 px-2 py-0.5 rounded-full text-blue-100">现场版 v2.5</span>
+            </div>
+            <div class="flex items-center space-x-3 text-xs">
+                <div class="text-right">
+                    <p class="font-medium text-slate-100">工号: 884102</p>
+                    <p class="text-emerald-300 font-semibold">本月提成: <span class="text-yellow-300 text-sm">¥820</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Input Form -->
+        <div class="relative mt-2">
+            <div class="flex items-center bg-white rounded-lg px-3 py-1.5 shadow-inner">
+                <i class="fa-solid fa-magnifying-glass text-gray-400 mr-2 text-sm"></i>
+                <input id="searchInput" type="text" 
+                       value="" 
+                       placeholder="输入手机号/宽带账号" 
+                       class="w-full text-gray-800 text-sm focus:outline-none font-mono">
+                <button id="clearBtn" onclick="clearInput()" class="text-gray-400 hover:text-gray-600 px-1 hidden">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </button>
+                <button onclick="executeSearch()" class="bg-brand-500 hover:bg-brand-600 text-white text-xs px-3 py-1.5 rounded-md font-medium transition-colors ml-1 flex-shrink-0">
+                    查询 (3s)
+                </button>
+            </div>
+            <div class="flex justify-between items-center text-[11px] text-blue-100 mt-1 px-1">
+                <span>示例：13800005678 / 148832105970 (张三)</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 p-3 space-y-3 overflow-y-auto pb-20 relative">
+
+        <!-- 3-Second Loading Simulation Layer -->
+        <div id="loadingOverlay" class="hidden absolute inset-0 bg-white/95 z-20 flex flex-col items-center justify-center space-y-4 backdrop-blur-sm p-6 text-center">
+            <div class="relative w-16 h-16 flex items-center justify-center">
+                <div class="w-12 h-12 border-4 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
+                <i class="fa-solid fa-bolt text-brand-500 absolute text-lg"></i>
+            </div>
+            <div class="space-y-1">
+                <p class="font-bold text-gray-800 text-sm">正在实时调取运营商网络与接口数据...</p>
+                <p class="text-xs text-gray-500">归属查询 · 互斥校验 · AI精准算账规则匹配</p>
+            </div>
+            <!-- Progress Bar Animation -->
+            <div class="w-48 bg-gray-200 h-1.5 rounded-full overflow-hidden">
+                <div id="progressBar" class="bg-brand-500 h-full w-0 transition-all duration-[2800ms] ease-out"></div>
+            </div>
+        </div>
+
+        <!-- 1. 第一排：核心关键信息（第一屏直观可见） -->
+        <div id="keyInfoHeader" class="bg-gradient-to-r from-blue-900 to-brand-500 text-white p-3.5 rounded-xl shadow-md border border-blue-700 relative overflow-hidden">
+            <div class="flex justify-between items-start mb-2">
+                <div class="space-y-0.5">
+                    <div class="text-xs text-blue-200 flex items-center gap-1">
+                        <i class="fa-solid fa-phone text-[10px]"></i> 手机号 / 宽带账号
+                    </div>
+                    <div id="headerNumbers" class="text-lg font-bold font-mono tracking-tight text-white flex items-center gap-2">
+                        138****5678 <span class="text-xs font-normal text-blue-200">/</span> 1488****5970
+                    </div>
+                </div>
+                <span id="ownerIdentityTag" class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
+                    <i class="fa-solid fa-circle-check text-[10px]"></i> 机主本人
+                </span>
+            </div>
+
+            <!-- Single Row Snapshot Bar -->
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center">
+                <div class="bg-white/10 p-1.5 rounded-lg">
+                    <div class="text-[10px] text-blue-200">月均实际消费</div>
+                    <div id="snapExpense" class="text-sm font-bold text-yellow-300">¥119 <span class="text-[10px] font-normal">/月</span></div>
+                </div>
+                <div class="bg-white/10 p-1.5 rounded-lg">
+                    <div class="text-[10px] text-blue-200">签约带宽</div>
+                    <div id="snapSpeed" class="text-sm font-bold text-white">500M</div>
+                </div>
+                <div class="bg-white/10 p-1.5 rounded-lg">
+                    <div class="text-[10px] text-blue-200">宽带到期</div>
+                    <div id="snapExpiry" class="text-sm font-bold text-white">15个月</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 客户详细结构化信息卡片 -->
+        <div class="bg-white rounded-xl p-3.5 border border-gray-200 shadow-sm space-y-2.5 text-xs text-gray-700">
+            <div class="flex items-center justify-between border-b pb-2">
+                <span class="font-bold text-gray-900 text-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-address-card text-brand-500"></i> 客户画像与套餐档案
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2">
+                <div class="flex justify-between">
+                    <span class="text-gray-500 min-w-[70px]">👤 客户姓名：</span>
+                    <span id="custName" class="font-mono text-gray-900">张三</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500 min-w-[70px]">🌐 宽带账号：</span>
+                    <span id="broadbandAcc" class="font-mono text-gray-800">1488****5970</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500 min-w-[70px]">📱 手机号(主)：</span>
+                    <span id="mainPhone" class="font-mono text-gray-800">138****5678(智享5G主卡 38/40GB 420/500分钟)</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500 min-w-[70px]">📱 手机号(副)：</span>
+                    <span id="subPhones" class="font-mono text-gray-800">138****1234、138****4321</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500 min-w-[70px]">🏠 家庭地址：</span>
+                    <span id="homeAddress" class="text-gray-800 text-right">北京市朝阳区****小区3号楼2单元501</span>
+                </div>
+                <div class="flex justify-between border-t border-dashed pt-2">
+                    <span class="text-gray-500">主  要  套  餐：</span>
+                    <span id="mainPackage" class="font-mono text-gray-900">5G 智享套餐 (129档位)</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">增  值  套  餐：</span>
+                    <span id="vatPackage" class="text-gray-800">OTT视频会员、移动爱家(算力主机)</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">签约宽带1：</span>
+                    <span id="bb1" class="font-mono text-gray-800">500M FTTH</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">签约宽带2：</span>
+                    <span id="bb2" class="text-gray-400">无</span>
+                </div>
+                <div class="flex justify-between bg-gray-50 p-2 rounded-lg mt-1 border">
+                    <span class="text-gray-600">📅 合约有效期限：</span>
+                    <span id="contractPeriod" class="font-mono text-gray-800">2025-12-15 至 2027-12-15</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. 红线标红互斥/违约/非机主风险 （警示区） -->
+        <div id="ruleAlertBox" class="bg-danger-light border-l-4 border-danger-text p-3 rounded-r-xl border border-gray-200 shadow-sm space-y-1.5">
+            <div class="flex items-center justify-between text-danger-text font-bold text-xs">
+                <span class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-triangle-exclamation text-sm"></i> 业务办理红线与互斥规则校验
+                </span>
+            </div>
+            <ul id="ruleAlertList" class="space-y-1 text-xs text-red-700 pl-4 list-disc font-medium">
+                <li><span class="font-bold text-red-800">办理互斥：</span>不能办理高清机顶盒（与已办“算力主机”产品互斥）。</li>
+                <li><span class="font-bold text-red-800">条件不符：</span>不能办理XX特惠叠加包（用户在网时长不满足入网X个月要求）。</li>
+            </ul>
+        </div>
+
+        <!-- 4. 绿字高亮推荐，直接给结论 -->
+        <div class="bg-success-light border border-success-border rounded-xl p-3.5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="font-bold text-success-text text-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-nodes text-base"></i> 🎯 智能随销推荐结论（高成功率）
+                </span>
+                <span class="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-semibold">匹配最优佣金方案</span>
+            </div>
+
+            <!-- 推荐项 1 -->
+            <div class="bg-white border border-emerald-300 rounded-lg p-3 shadow-xs space-y-2 relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-emerald-500 text-white text-[10px] px-2 py-0.5 rounded-bl-lg font-bold">
+                    优先推荐
+                </div>
+                <div class="font-bold text-gray-900 text-sm flex items-center gap-1">
+                    <span>① 多人保底 → 家人共享包</span>
+                </div>
+                
+                <!-- 推荐逻辑 -->
+                <div class="bg-emerald-50/70 p-2 rounded text-xs text-emerald-900 border border-emerald-100">
+                    <span class="font-semibold text-emerald-800">🔍 推荐逻辑：</span>
+                    系统检测到本网户下 <b>4≥手机数≥2</b>，且近期移网总流量经常超套阈值。
+                </div>
+
+                <!-- 规则细则 -->
+                <div class="space-y-1 text-[11px] text-gray-600 bg-gray-50 p-2 rounded border">
+                    <div class="flex items-start gap-1">
+                        <i class="fa-solid fa-tags text-blue-500 mt-0.5"></i>
+                        <span><b>折扣规则：</b>优惠折扣期24个月，第3年恢复标准原价。</span>
+                    </div>
+                    <div class="flex items-start gap-1 text-red-600 font-medium">
+                        <i class="fa-solid fa-ban text-red-500 mt-0.5"></i>
+                        <span><b>违约红线：</b>不满3年取消需按合同扣除违约金180元（规则接口接入）。</span>
+                    </div>
+                    <div class="flex items-start gap-1 text-emerald-700 font-bold">
+                        <i class="fa-solid fa-coins text-amber-500 mt-0.5"></i>
+                        <span><b>装维佣金：</b>推荐成功新增宽带，提成额度 <b>30元</b>。</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 推荐项 2 -->
+            <div class="bg-white border border-emerald-300 rounded-lg p-3 shadow-xs space-y-2 relative overflow-hidden">
+                <div class="font-bold text-gray-900 text-sm flex items-center gap-1">
+                    <span>② 宽带升级 FTTR 全屋光宽带</span>
+                </div>
+                
+                <!-- 推荐逻辑 -->
+                <div class="bg-emerald-50/70 p-2 rounded text-xs text-emerald-900 border border-emerald-100">
+                    <span class="font-semibold text-emerald-800">🔍 推荐逻辑：</span>
+                    后台网管监测到近30天内<b>多次质差上报</b>，且目前家庭光猫下挂连接设备高达 <b>18 台</b>。
+                </div>
+
+                <!-- 规则细则 -->
+                <div class="space-y-1 text-[11px] text-gray-600 bg-gray-50 p-2 rounded border">
+                    <div class="flex items-start gap-1">
+                        <i class="fa-solid fa-tags text-blue-500 mt-0.5"></i>
+                        <span><b>折扣规则：</b>首年享促销价+10元/月，第3年起按合约恢复原价。</span>
+                    </div>
+                    <div class="flex items-start gap-1 text-red-600 font-medium">
+                        <i class="fa-solid fa-ban text-red-500 mt-0.5"></i>
+                        <span><b>违约红线：</b>合约期24个月，提前退订需返还FTTR主从路由硬件设备。</span>
+                    </div>
+                    <div class="flex items-start gap-1 text-emerald-700 font-bold">
+                        <i class="fa-solid fa-coins text-amber-500 mt-0.5"></i>
+                        <span><b>装维佣金：</b>推荐成功办理，提成额度 <b>60元</b>。</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- 5. 底部固定工具操作栏 -->
+    <footer class="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto bg-white border-t border-gray-200 p-2.5 px-4 flex gap-3 z-30 shadow-lg">
+        <button onclick="openModal('calcModal')" class="flex-1 bg-blue-50 hover:bg-blue-100 text-brand-600 border border-brand-500/30 py-2.5 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-all">
+            <i class="fa-solid fa-calculator text-sm"></i>
+            <span>详细算账</span>
+        </button>
+        <button onclick="openModal('scriptModal')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm py-2.5 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-all">
+            <i class="fa-solid fa-comment-dots text-sm"></i>
+            <span>话术辅助 (AI)</span>
+        </button>
+    </footer>
+
+    <!-- MODAL 1: 详细算账 -->
+    <div id="calcModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-[430px] rounded-t-2xl sm:rounded-2xl max-h-[85vh] flex flex-col overflow-hidden animate-slide-up">
+            <div class="p-3.5 border-b bg-gray-50 flex justify-between items-center">
+                <h3 class="font-bold text-gray-900 text-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-calculator text-brand-500"></i> 精准对比算账明细
+                </h3>
+                <button onclick="closeModal('calcModal')" class="text-gray-400 hover:text-gray-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-4 text-xs">
+                <!-- 方案对比表格 -->
+                <div class="border rounded-lg overflow-hidden">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-700 font-bold border-b">
+                                <th class="p-2">对比项</th>
+                                <th class="p-2">当前消费</th>
+                                <th class="p-2 bg-emerald-50 text-emerald-800">推荐升级后</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y text-gray-600">
+                            <tr>
+                                <td class="p-2 font-medium">月总费用</td>
+                                <td class="p-2">119 元/月</td>
+                                <td class="p-2 font-bold text-emerald-600 bg-emerald-50/50">129 元/月 (+10元)</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-medium">宽带网络</td>
+                                <td class="p-2">500M 传统光猫</td>
+                                <td class="p-2 font-bold text-gray-900 bg-emerald-50/50">1000M FTTR 全覆盖</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-medium">副卡权益</td>
+                                <td class="p-2">单独计费</td>
+                                <td class="p-2 text-emerald-700 bg-emerald-50/50">含2张共享卡，免费互拨</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2 font-medium">权益赠送</td>
+                                <td class="p-2">单OTT会员</td>
+                                <td class="p-2 text-emerald-700 bg-emerald-50/50">爱家算力礼包 + 路由器升级</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="bg-blue-50 border border-blue-200 p-3 rounded-lg text-blue-900 space-y-1">
+                    <div class="font-bold flex justify-between">
+                        <span>💡 账单总结分析：</span>
+                        <span class="text-brand-600 font-extrabold">每月仅增加 ¥10</span>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed">
+                        用户全家原本副卡流量超套费月均约 25 元。办理“家人共享+FTTR”后，全家网速翻倍，副卡免超套费，<b>综合核算全家每月反节省约 15 元！</b>
+                    </p>
+                </div>
+            </div>
+            <div class="p-3 border-t bg-gray-50 flex justify-end">
+                <button onclick="closeModal('calcModal')" class="bg-brand-500 text-white px-4 py-2 rounded-lg font-bold text-xs">
+                    已知晓，返回主页
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: 话术辅助 -->
+    <div id="scriptModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="bg-white w-full max-w-[430px] rounded-t-2xl sm:rounded-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div class="p-3.5 border-b bg-emerald-700 text-white flex justify-between items-center">
+                <h3 class="font-bold text-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> 装维随销场景推荐话术 (针对张三)
+                </h3>
+                <button onclick="closeModal('scriptModal')" class="text-white/80 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-4 overflow-y-auto space-y-3 text-xs">
+                
+                <!-- 话术卡 1 -->
+                <div class="border border-emerald-200 rounded-lg p-3 bg-emerald-50/30 space-y-1.5">
+                    <div class="flex justify-between items-center font-bold text-emerald-900">
+                        <span>场景一：检测到设备多、网速偏慢时</span>
+                        <button onclick="copyScript('script1', this)" class="text-xs text-brand-500 font-normal hover:underline">
+                            <i class="fa-regular fa-copy"></i> 复制话术
+                        </button>
+                    </div>
+                    <p id="script1" class="text-gray-700 leading-relaxed bg-white p-2.5 rounded border text-[11.5px]">
+                        “张先生您好，刚才测速看您家客厅网络很好，但卧室掉频。后台显示您家有18台设备同时在网，老光猫有点吃不消。现在有个专为我们老用户定制的‘FTTR全屋光宽带’升级，每月只需多加10块钱，全屋都能跑满千兆，连副卡的共享流量包也一次性包圆了，非常划算！”
+                    </p>
+                </div>
+
+                <!-- 话术卡 2 -->
+                <div class="border border-blue-200 rounded-lg p-3 bg-blue-50/30 space-y-1.5">
+                    <div class="flex justify-between items-center font-bold text-blue-900">
+                        <span>场景二：强调多人保底省钱算账时</span>
+                        <button onclick="copyScript('script2', this)" class="text-xs text-brand-500 font-normal hover:underline">
+                            <i class="fa-regular fa-copy"></i> 复制话术
+                        </button>
+                    </div>
+                    <p id="script2" class="text-gray-700 leading-relaxed bg-white p-2.5 rounded border text-[11.5px]">
+                        “张哥，我看咱们这主卡下挂了2张副卡，平时家里人流量常有超套。今天刚好有全家共享保底活动，算下来全家不仅不额外花钱，反倒比您现在单独交超套费每个月还能省下15块，我现在直接在手机上顺手帮您申请了？”
+                    </p>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 p-2.5 rounded text-[11px] text-amber-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-lightbulb text-amber-600"></i>
+                    <span><b>装维提示：</b>提及违约规则时，建议提醒客户“合约承诺使用2年即可享受此优惠”。</span>
+                </div>
+            </div>
+            <div class="p-3 border-t bg-gray-50 flex justify-end">
+                <button onclick="closeModal('scriptModal')" class="bg-emerald-600 text-white px-4 py-2 rounded-lg font-bold text-xs">
+                    开始向客户推介
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // Demo Mock Dataset representing real-time operator rule APIs
+    const mockDatabase = {
+        "13800005678": {
+            phone: "138****5678",
+            broadband: "1488****5970",
+            name: "张三（本人）",
+            isOwner: true,
+            mainPhone: "138****5678 (5G智享套餐)",
+            subPhones: "138****1234、138****4321",
+            address: "北京市朝阳区****小区3号楼2单元501",
+            mainPkg: "5G 智享套餐 (129档)",
+            vatPkg: "OTT视频会员、移动爱家(算力主机)",
+            bb1: "500M FTTH",
+            bb2: "无",
+            expense: "119",
+            contractPeriod: "2025-12-15 至 2027-12-15",
+            bbExpiry: "22个月",
+            exclusions: [
+                "不能办理高清机顶盒（与已办“算力主机”同类互斥）",
+                "不能办理XX特惠包（不满足入网满X个月要求）"
+            ],
+            recommendations: [
+                {
+                    title: "① 多人保底 → 家人共享包",
+                    tag: "高转化",
+                    logic: "系统检测到本网 4≥手机数≥2，且移网流量超阈值。",
+                    discount: "折扣有效期24个月，第3年恢复原价",
+                    breakRule: "不满3年取消套餐违约金180元",
+                    commission: "推荐成功，新增宽带30元，总额度提升50元"
+                },
+                {
+                    title: "② 宽带升FTTR → +10元/月",
+                    tag: "+10元/月",
+                    logic: "系统检测到近期宽带多次质差上报，且家庭连接设备高达18台。",
+                    discount: "折扣有效期24个月，第3年恢复原价",
+                    breakRule: "合约期24个月，提前解约需退还主从路由硬件",
+                    commission: "推荐成功，直接到账额度 60元/户"
+                }
+            ]
+        },
+        "13900008888": {
+            phone: "139****8888",
+            broadband: "1102****9981",
+            name: "李四（非本人/家属）",
+            isOwner: false,
+            mainPhone: "139****8888 (畅享4G套餐)",
+            subPhones: "无",
+            address: "北京市海淀区****路88号院",
+            mainPkg: "4G 飞享 79元套餐",
+            vatPkg: "无",
+            bb1: "100M 单宽带",
+            bb2: "无",
+            expense: "79",
+            contractPeriod: "2024-01-01 至 2026-01-01",
+            bbExpiry: "已过期",
+            exclusions: [
+                "🚨 非机主本人在场风险：无法直接办理需过脸鉴权的高额套餐",
+                "不能办理FTTR设备租用（用户信用分低于临界值）"
+            ],
+            recommendations: [
+                {
+                    title: "① 单宽带续约升级 → 500M 融合包",
+                    tag: "到期挽留",
+                    logic: "宽带合约已到期，单宽带质差率高。",
+                    discount: "签约2年享月费8折优惠",
+                    breakRule: "不满2年退订按原价补齐差价",
+                    commission: "续约成功提成 25 元"
+                }
+            ]
+        }
+    };
+
+    // Toggle Input Clear Button
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearBtn');
+
+    searchInput.addEventListener('input', (e) => {
+        if (e.target.value.length > 0) {
+            clearBtn.classList.remove('hidden');
+        } else {
+            clearBtn.classList.add('hidden');
+        }
+    });
+
+    function clearInput() {
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        searchInput.focus();
+    }
+
+    // Execute Simulated Search with 3-second Interface Response
+    function executeSearch() {
+        const query = searchInput.value.trim();
+        const overlay = document.getElementById('loadingOverlay');
+        const progressBar = document.getElementById('progressBar');
+
+        // Reset progress bar animation
+        progressBar.style.width = '0%';
+        overlay.classList.remove('hidden');
+
+        // Animate Progress over ~1.8 seconds (Simulating 3s requirement smoothly)
+        setTimeout(() => {
+            progressBar.style.width = '100%';
+        }, 50);
+
+        setTimeout(() => {
+            overlay.classList.add('hidden');
+            
+            // Match Mock Data or fallback
+            const data = mockDatabase[query] || mockDatabase["13800005678"];
+            renderCardData(data);
+        }, 1600);
+    }
+
+    // Render Data into DOM Card
+    function renderCardData(data) {
+        // First Screen Numbers
+        document.getElementById('headerNumbers').innerHTML = `${data.phone} <span class="text-xs font-normal text-blue-200">/</span> ${data.broadband}`;
+        
+        // Identity Tag
+        const tagEl = document.getElementById('ownerIdentityTag');
+        if (data.isOwner) {
+            tagEl.className = "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center gap-1";
+            tagEl.innerHTML = `<i class="fa-solid fa-circle-check text-[10px]"></i> 机主本人`;
+        } else {
+            tagEl.className = "bg-red-500/20 text-red-200 border border-red-400/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center gap-1";
+            tagEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-[10px]"></i> 非机主风险`;
+        }
+
+        // Snapshots
+        document.getElementById('snapExpense').innerHTML = `¥${data.expense} <span class="text-[10px] font-normal">/月</span>`;
+        document.getElementById('snapSpeed').innerText = data.bb1.split(' ')[0];
+        document.getElementById('snapExpiry').innerText = data.bbExpiry;
+
+        // Details
+        document.getElementById('custName').innerHTML = `${data.name} ${data.isOwner ? '<i class="fa-solid fa-circle-check text-emerald-500"></i>' : '<span class="text-red-500">(代办)</span>'}`;
+        document.getElementById('broadbandAcc').innerText = data.broadband;
+        document.getElementById('mainPhone').innerText = data.mainPhone;
+        document.getElementById('subPhones').innerText = data.subPhones;
+        document.getElementById('homeAddress').innerText = data.address;
+        document.getElementById('mainPackage').innerText = data.mainPkg;
+        document.getElementById('vatPackage').innerText = data.vatPkg;
+        document.getElementById('bb1').innerText = data.bb1;
+        document.getElementById('bb2').innerText = data.bb2;
+        document.getElementById('contractPeriod').innerText = data.contractPeriod;
+
+        // Red Alerts / Rule Exclusions
+        const alertList = document.getElementById('ruleAlertList');
+        alertList.innerHTML = data.exclusions.map(ex => `<li>${ex}</li>`).join('');
+
+        // Scroll to top smooth
+        document.querySelector('main').scrollTop = 0;
+    }
+
+    // Modal Control Functions
+    function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+    }
+
+    // Copy script helper
+    function copyScript(elementId, btn) {
+        const text = document.getElementById(elementId).innerText;
+        
+        // Using execCommand fallback as specified
+        const dummy = document.createElement("textarea");
+        document.body.appendChild(dummy);
+        dummy.value = text;
+        dummy.select();
+        document.execCommand("copy");
+        document.body.removeChild(dummy);
+
+        const originalText = btn.innerHTML;
+        btn.innerHTML = `<i class="fa-solid fa-check"></i> 已复制`;
+        btn.classList.add('text-emerald-600', 'font-bold');
+        
+        setTimeout(() => {
+            btn.innerHTML = originalText;
+            btn.classList.remove('text-emerald-600', 'font-bold');
+        }, 1500);
+    }
+</script>
+
+</body>
+</html>
