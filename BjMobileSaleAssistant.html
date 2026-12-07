@@ -137,45 +137,22 @@
             </div>
         </div>
 
-        <!-- 1. 第一排：核心关键信息（第一屏直观可见） -->
-        <div id="keyInfoHeader" class="bg-gradient-to-r from-blue-900 to-brand-500 text-white p-3.5 rounded-xl shadow-md border border-blue-700 relative overflow-hidden">
-            <div class="flex justify-between items-start mb-2">
-                <div class="space-y-0.5">
-                    <div class="text-xs text-blue-200 flex items-center gap-1">
-                        <i class="fa-solid fa-phone text-[10px]"></i> 手机号 / 宽带账号
-                    </div>
-                    <div id="headerNumbers" class="text-lg font-bold font-mono tracking-tight text-white flex items-center gap-2">
-                        138****5678 <span class="text-xs font-normal text-blue-200">/</span> 1488****5970
-                    </div>
-                </div>
-                <span id="ownerIdentityTag" class="bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
-                    <i class="fa-solid fa-circle-check text-[10px]"></i> 机主本人
-                </span>
-            </div>
-
-            <!-- Single Row Snapshot Bar -->
-            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center">
-                <div class="bg-white/10 p-1.5 rounded-lg">
-                    <div class="text-[10px] text-blue-200">月均实际消费</div>
-                    <div id="snapExpense" class="text-sm font-bold text-yellow-300">¥119 <span class="text-[10px] font-normal">/月</span></div>
-                </div>
-                <div class="bg-white/10 p-1.5 rounded-lg">
-                    <div class="text-[10px] text-blue-200">签约带宽</div>
-                    <div id="snapSpeed" class="text-sm font-bold text-white">500M</div>
-                </div>
-                <div class="bg-white/10 p-1.5 rounded-lg">
-                    <div class="text-[10px] text-blue-200">宽带到期</div>
-                    <div id="snapExpiry" class="text-sm font-bold text-white">15个月</div>
-                </div>
-            </div>
-        </div>
-
         <!-- 2. 客户详细结构化信息卡片 -->
         <div class="bg-white rounded-xl p-3.5 border border-gray-200 shadow-sm space-y-2.5 text-xs text-gray-700">
             <div class="flex items-center justify-between border-b pb-2">
                 <span class="font-bold text-gray-900 text-sm flex items-center gap-1.5">
-                    <i class="fa-solid fa-address-card text-brand-500"></i> 客户画像与套餐档案
+                    <i class="fa-solid fa-address-card text-brand-500"></i> 用户家庭画像
                 </span>
+                <div class="flex gap-2">
+                <button onclick="openSurveyModal()" class="ml-auto text-xs text-brand-600 hover:text-brand-800 font-medium">
+                        <i class="fa-solid fa-clipboard-question text-brand-300"></i>
+                        <span>装维调研回填</span>
+                </button>
+                <button onclick="openFamilyPortraitModal()" class="text-xs text-brand-600 hover:text-brand-800 font-medium">
+                        <i class="fa-solid fa-users-viewfinder group-hover:scale-110 transition-transform"></i>
+                        <span>画像详情</span>
+                </button>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 gap-2">
@@ -185,19 +162,19 @@
                 </div>
                 <div class="flex justify-between">
                     <span class="text-gray-500 min-w-[70px]">🌐 宽带账号：</span>
-                    <span id="broadbandAcc" class="font-mono text-gray-800">1488****5970</span>
+                    <span id="broadbandAcc" class="font-mono text-gray-800">148832105970</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-gray-500 min-w-[70px]">📱 手机号(主)：</span>
-                    <span id="mainPhone" class="font-mono text-gray-800">138****5678(智享5G主卡 38/40GB 420/500分钟)</span>
+                    <span id="mainPhone" class="font-mono text-gray-800">13800005678(智享5G主卡 38/40GB 420/500分钟)</span>
                 </div>
                 <div class="flex justify-between">
                     <span class="text-gray-500 min-w-[70px]">📱 手机号(副)：</span>
-                    <span id="subPhones" class="font-mono text-gray-800">138****1234、138****4321</span>
+                    <span id="subPhones" class="font-mono text-gray-800">13800001234、13800004321</span>
                 </div>
                 <div class="flex justify-between">
-                    <span class="text-gray-500 min-w-[70px]">🏠 家庭地址：</span>
-                    <span id="homeAddress" class="text-gray-800 text-right">北京市朝阳区****小区3号楼2单元501</span>
+                    <span class="text-gray-500 min-w-[70px]">🏠 小区：</span>
+                    <span id="homeAddress" class="text-gray-800 text-right">北京市朝阳区圣鑫家园小区</span>
                 </div>
                 <div class="flex justify-between border-t border-dashed pt-2">
                     <span class="text-gray-500">主  要  套  餐：</span>
@@ -267,7 +244,7 @@
                     </div>
                     <div class="flex items-start gap-1 text-red-600 font-medium">
                         <i class="fa-solid fa-ban text-red-500 mt-0.5"></i>
-                        <span><b>违约红线：</b>不满3年取消需按合同扣除违约金180元（规则接口接入）。</span>
+                        <span><b>违约红线：</b>不满3年取消需按合同扣除违约金180元。</span>
                     </div>
                     <div class="flex items-start gap-1 text-emerald-700 font-bold">
                         <i class="fa-solid fa-coins text-amber-500 mt-0.5"></i>
@@ -308,12 +285,723 @@
         </div>
 
     </main>
+    <!-- ========================================================================= -->
+    <!-- 弹窗 1：用户家庭画像 Modal (核心要求：9大维度全量展开) -->
+    <!-- ========================================================================= -->
+    <div id="familyPortraitModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-5xl rounded-3xl shadow-2xl border border-slate-100 my-auto overflow-hidden flex flex-col max-h-[90vh]">
+            
+            <!-- Modal 头部 -->
+            <div class="bg-gradient-to-r from-slate-900 via-brand-900 to-slate-900 px-6 py-4 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center space-x-3">
+                    <div class="p-2 bg-brand-500/30 rounded-xl border border-brand-400/30">
+                        <i class="fa-solid fa-users-rectangle text-xl text-brand-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg flex items-center gap-2">
+                            用户画像详情
+                            <span class="text-xs bg-brand-500/40 text-brand-200 px-2.5 py-0.5 rounded-full border border-brand-400/30">9大核心维度诊断</span>
+                        </h3>
+                        <p class="text-xs text-slate-300">客户账号: <span id="modalCustPhone">148832105970</span> | 实时精准智能分析</p>
+                    </div>
+                </div>
+                <button onclick="closeFamilyPortraitModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300 hover:text-white transition-all">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal 主体内容（可滚动） -->
+            <div class="p-6 overflow-y-auto custom-scrollbar space-y-6 bg-slate-50/50 flex-1">
+
+                <!-- 第一区域：重度偏好 & 体验质差 联动对齐网格 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- 1. 重度偏好 (6大类) -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                            <span class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-brand-500"></span> 维度一：应用重度偏好 (6大类)
+                            </span>
+                            <span class="text-xs text-slate-400">近30天数据</span>
+                        </div>
+                        <div id="prefContainer" class="grid grid-cols-2 gap-2.5">
+                            <!-- JS 动态渲染 -->
+                        </div>
+                    </div>
+
+                    <!-- 2. 体验质差 (对应6大类) -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                            <span class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-rose-500"></span> 维度二：应用体验质差诊断
+                            </span>
+                            <span class="text-xs text-rose-500 font-medium"><i class="fa-solid fa-triangle-exclamation mr-1"></i>需重点关注</span>
+                        </div>
+                        <div id="qualityContainer" class="grid grid-cols-2 gap-2.5">
+                            <!-- JS 动态渲染 -->
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 第二区域：消费、流量、终端、带宽 基础能力分析 -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- 3. 消费能力 -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="font-bold text-slate-800 text-sm flex items-center gap-2">维度三：消费能力</div>
+                            <div id="dimConsume" class="text-xs text-slate-800 mt-1">ARPU 109元</div>
+                            <div class="text-[11px] text-slate-800 mt-1">近6月均实际消费 119元</div>
+                        </div>
+                        <!-- 4. 流量需求 -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="font-bold text-slate-800 text-sm flex items-center gap-2">维度四：流量需求</div>
+                            <div id="dimFlow" class="text-xs text-slate-800 mt-1">极度饥渴 (常超套)</div>
+                            <div class="text-[11px] text-slate-800 mt-1">月均超套流量 > 15GB</div>
+                        </div>
+                        <!-- 5. 终端能力 -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="font-bold text-slate-800 text-sm flex items-center gap-2">维度五：终端能力</div>
+                            <div id="dimTerminal" class="text-xs text-slate-800 mt-1">终端瓶颈 (老旧光猫)</div>
+                            <div class="text-[11px] text-slate-800 mt-1">不支持WiFi-6 / 单频千兆</div>
+                        </div>
+                        <!-- 6. 带宽需求 -->
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div class="font-bold text-slate-800 text-sm flex items-center gap-2">维度六：带宽需求</div>
+                            <div id="dimBandwidth" class="text-xs text-slate-800 mt-1">建议升至 1000M</div>
+                            <div class="text-[11px] text-slate-800 mt-1">多设备同时并发需求高</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 第三区域：贬损风险 & 潜客画像 (8大维度) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    
+                    <!-- 7. 是否贬损用户 -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <div class="border-b border-slate-100 pb-2.5 mb-3 flex justify-between items-center">
+                                <span class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-red-600"></span> 维度七：贬损用户风险
+                                </span>
+                            </div>
+                            <div id="detractorBox" class="p-4 rounded-xl bg-red-50 border border-red-200 text-center">
+                                <div id="detractorStatus" class="font-bold text-red-700 text-base mb-1">高风险贬损预警</div>
+                                <p id="detractorReason" class="text-xs text-red-600">近3个月报障3次（均为网速慢问题），满意度评分低。</p>
+                            </div>
+                        </div>
+                        <div class="text-xs text-slate-400 mt-3 text-center">优先安抚并解决网络质差</div>
+                    </div>
+
+                    <!-- 8. 潜客画像 (8大领域) -->
+                    <div class="md:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                        <div class="border-b border-slate-100 pb-2.5 mb-3 flex items-center justify-between">
+                            <span class="font-bold text-slate-800 text-sm flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> 维度八：潜客产品机会画像 (9类产品)
+                            </span>
+                            <span class="text-xs text-slate-400">智能意向度挖掘</span>
+                        </div>
+                        <div id="potentialGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <!-- JS 动态渲染 8 大潜在产品 -->
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 第四区域：装维调研画像 (核心第9维度) -->
+                <div class="bg-white p-5 rounded-2xl border border-2 border-brand-200 shadow-md relative overflow-hidden">
+                    <div class="absolute right-0 top-0 bg-brand-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl-xl shadow">
+                        第 9 核心维度
+                    </div>
+
+                    <div class="border-b border-slate-100 pb-3 mb-4 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-house-laptop text-brand-600 text-lg"></i>
+                            <h4 class="font-bold text-slate-900 text-base">装维现场调研画像</h4>
+                            <span class="text-xs text-slate-500 hidden sm:inline">(装维现场上门一分钟快速回填)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openSurveyModal()" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-lg shadow-sm transition-all flex items-center gap-1">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                                <span id="surveyBtnText">回填 / 编辑调研</span>
+                            </button>
+                            <button id="deleteSurveyBtn" onclick="deleteSurveyData()" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-medium rounded-lg border border-rose-200 transition-all hidden" title="删除当前调研记录">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 动态呈现装维调研数据 / 或空白提示 -->
+                    <div id="surveyDisplayArea">
+                        <!-- 由 JS 根据是否有数据动态渲染：有数据展示卡片，无数据展示空白提示 -->
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Modal 底部 -->
+            <div class="bg-slate-100 px-6 py-3 border-t border-slate-200 flex items-center justify-between shrink-0">
+                <div class="text-xs text-slate-500 flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-brand-600"></i> 数据已安全加密，仅限装维现场随销使用
+                </div>
+                <button onclick="closeFamilyPortraitModal()" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium rounded-xl transition-all">
+                    关闭画像
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- 弹窗 2：装维一分钟调研问卷回填 Modal (增 / 删 / 改 / 查) -->
+    <!-- ========================================================================= -->
+    <div id="surveyModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col">
+            
+            <div class="bg-slate-900 px-6 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-clipboard-list text-brand-400 text-lg"></i>
+                    <h3 class="font-bold text-base">装维上门一分钟调研回填</h3>
+                </div>
+                <button onclick="closeSurveyModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="surveyForm" onsubmit="saveSurveyForm(event)" class="p-6 space-y-4 text-xs overflow-y-auto max-h-[75vh]">
+                
+                <!-- 房屋户型与面积 -->
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">1. 住宅户型与面积</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="fieldHouseType" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="小户型/一居室(<70㎡)">小户型/一居室(<70㎡)</option>
+                            <option value="两居室(70-100㎡)">两居室(70-100㎡)</option>
+                            <option value="三居室(100-140㎡)">三居室(100-140㎡)</option>
+                            <option value="四居室/大坪层/复式(>140㎡)">四居室/大坪层/复式(>140㎡)</option>
+                            <option value="别墅/独栋">别墅/独栋</option>
+                        </select>
+                        <select id="fieldWallType" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            <option value="承重墙较多(信号衰减大)">承重墙较多(信号衰减大)</option>
+                            <option value="普通砖混墙">普通砖混墙</option>
+                            <option value="轻质隔墙(信号良好)">轻质隔墙(信号良好)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 常住人口结构 -->
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">2. 家庭特征 (可多选/勾选)</label>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <label class="flex items-center space-x-2 p-2 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer">
+                            <input type="checkbox" id="checkElder" class="rounded text-brand-600 focus:ring-brand-500">
+                            <span class="text-slate-700">家中有老人 (看电视多)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 p-2 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer">
+                            <input type="checkbox" id="checkKids" class="rounded text-brand-600 focus:ring-brand-500">
+                            <span class="text-slate-700">有学龄小孩 (网课/网游)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 p-2 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer">
+                            <input type="checkbox" id="checkPet" class="rounded text-brand-600 focus:ring-brand-500">
+                            <span class="text-slate-700">养宠物 (有看宠监控需求)</span>
+                        </label>
+                        <label class="flex items-center space-x-2 p-2 bg-slate-50 rounded-lg border border-slate-200 cursor-pointer">
+                            <input type="checkbox" id="checkWorkHome" class="rounded text-brand-600 focus:ring-brand-500">
+                            <span class="text-slate-700">居家办公/主播</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 现场网络测评盲区 -->
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">3. 现场WiFi测速与暗角盲区</label>
+                    <select id="fieldBlindSpot" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        <option value="主卧及卫生间网速衰减衰竭 (>50ms时延)">主卧及卫生间网速衰减严重 (掉帧衰竭)</option>
+                        <option value="阳台/厨房无信号覆盖">阳台/厨房无信号覆盖</option>
+                        <option value="次卧网速不达标">次卧网速不达标</option>
+                        <option value="全屋信号良好无盲区">全屋信号良好无盲区</option>
+                    </select>
+                </div>
+
+                <!-- 组网与光纤入户条件 -->
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">4. 暗管暗线与FTTR施工条件</label>
+                    <select id="fieldFttrCondition" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                        <option value="具备暗管拉光纤条件 (推荐隐藏式微缆)">具备暗管拉光纤条件 (推荐隐藏式微缆)</option>
+                        <option value="暗管堵塞 (需走明线透明光纤)">暗管堵塞 (需走明线透明光纤)</option>
+                        <option value="网线老旧 (仅Cat5超五类)">网线老旧 (仅Cat5超五类)</option>
+                    </select>
+                </div>
+
+                <!-- 客户现场意向备注 -->
+                <div>
+                    <label class="block font-semibold text-slate-700 mb-1">5. 装维人员现场交流备注（痛点及诉求）</label>
+                    <textarea id="fieldRemark" rows="2" placeholder="如：客户抱怨主卧打游戏常卡顿，对升级FTTR全屋光宽带接受度极高..." class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-end space-x-3">
+                    <button type="button" onclick="closeSurveyModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-medium transition-all">取消</button>
+                    <button type="submit" class="px-5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-medium shadow-md transition-all">保存回填数据</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- 消息提示 Toast -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white text-xs px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 border border-slate-700">
+            <i class="fa-solid fa-circle-info text-brand-400"></i>
+            <span id="toastMsg">操作成功</span>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 业务逻辑脚本 JavaScript -->
+    <!-- ========================================================================= -->
+    <script>
+        // Mock 客户数据库 (包含完整9维画像数据)
+        const customerDatabase = {
+            "demo1": {
+                name: "张三",
+                initials: "张",
+                phone: "148832105970",
+                vip: "五星尊享会员",
+                status: "在网 8年",
+                address: "北京市朝阳区阳光花园8号楼2单元601",
+                planName: "5G智家199元融合套餐",
+                monthlyFee: "￥218.50",
+                subCards: "副卡 2 张 (家人共享)",
+                
+                // 9维画像数据
+                portrait: {
+                    // 1. 重度偏好 (6类)
+                    heavyPreferences: {
+                        education: { active: true, label: "在线教育重度", note: "使用17天并且日均使用时长63min" },
+                        office: { active: false, label: "在线办公一般", note: "使用5天并且日均使用时长37min" },
+                        liveStream: { active: true, label: "在线直播重度", note: "使用22天并且日均使用时长82min" },
+                        video: { active: true, label: "在线视频重度", note: "使用30天并且日均使用时长75min" },
+                        game: { active: true, label: "在线游戏重度", note: "使用23天并且日均使用时长90min" },
+                        download: { active: true, label: "上传下载重度", note: "使用12天并且日均使用时长56min" }
+                    },
+                    // 2. 体验质差 (对应6类)
+                    qualityIssues: {
+                        education: { issue: false, text: "质差时长占比0.3%" },
+                        office: { issue: false, text: "质差时长占比0.1%" },
+                        liveStream: { issue: true, text: "质差时长占比25%" },
+                        video: { issue: true, text: "质差时长占比21%" },
+                        game: { issue: true, text: "质差时长占比23%" },
+                        download: { issue: false, text: "质差时长占比0.2%" }
+                    },
+                    // 3-6 维度
+                    consumeAbility: "高消费 (ARPU 109元)",
+                    flowNeed: "极度渴望 (月均超套15GB)",
+                    terminalCapability: "终端瓶颈 (老旧GPON单频猫)",
+                    bandwidthNeed: "迫切升级 (建议升级至1000M)",
+                    
+                    // 7. 贬损风险
+                    isDetractor: true,
+                    detractorReason: "近3个月因主卧网速慢报障3次， NPS评分为 4分(贬损者)。",
+
+                    // 8. 潜客画像 (8大类)
+                    potentialProducts: [
+                        { name: "多人保底", status: true, desc: "主副卡多人共享" },
+                        { name: "云宽带融合", status: true, desc: "云盘/云电脑需求" },
+                        { name: "异网携转", status: false, desc: "暂无异网协同" },
+                        { name: "高清机顶盒", status: true, desc: "老幼看电视需求" },
+                        { name: "FTTR产品", status: true, desc: "全屋千兆光纤意向极高" },
+                        { name: "千兆宽带", status: true, desc: "当前300M需提升" },
+                        { name: "家庭IoT", status: true, desc: "智能摄像头/门锁" },
+                        { name: "视频会员", status: true, desc: "爱优腾大屏需求" },
+                        { name: "Token用户", status: false, desc: "普通鉴权用户" }
+                    ],
+
+                    // 9. 装维调研画像 (已回填示例)
+                    surveyData: {
+                        houseType: "三居室(100-140㎡)",
+                        wallType: "承重墙较多(信号衰减大)",
+                        hasElder: true,
+                        hasKids: true,
+                        hasPet: false,
+                        hasWorkHome: true,
+                        blindSpot: "主卧及卫生间网速衰减严重 (掉帧衰竭)",
+                        fttrCondition: "具备暗管拉光纤条件 (推荐隐藏式微缆)",
+                        remark: "客户主卧打游戏经常卡顿掉线，强烈希望解决WiFi死角，对FTTR上门提速方案非常感兴趣。"
+                    }
+                }
+            },
+
+            "demo2": {
+                name: "李静",
+                initials: "李",
+                phone: "13901128899",
+                vip: "三星体验会员",
+                status: "在网 2年",
+                address: "北京市海淀区中关村南大街12号3号楼402",
+                planName: "5G单号 99元套餐",
+                monthlyFee: "￥99.00",
+                subCards: "无副卡",
+                
+                portrait: {
+                    heavyPreferences: {
+                        education: { active: false, label: "在线教育轻度", note: "-" },
+                        office: { active: true, label: "在线办公重度", note: "远程钉钉/Teams" },
+                        liveStream: { active: false, label: "在线直播轻度", note: "-" },
+                        video: { active: true, label: "在线视频重度", note: "追剧频繁" },
+                        game: { active: false, label: "在线游戏轻度", note: "-" },
+                        download: { active: false, label: "上传下载轻度", note: "-" }
+                    },
+                    qualityIssues: {
+                        education: { issue: false, text: "正常" },
+                        office: { issue: false, text: "良好" },
+                        liveStream: { issue: false, text: "正常" },
+                        video: { issue: true, text: "夜间高峰期偶有缓冲" },
+                        game: { issue: false, text: "正常" },
+                        download: { issue: false, text: "正常" }
+                    },
+                    consumeAbility: "中等消费 (ARPU ~ 100元)",
+                    flowNeed: "平衡 (偶有超套)",
+                    terminalCapability: "终端正常 (双频Wi-Fi 5)",
+                    bandwidthNeed: "适中 (建议升级至 500M)",
+                    
+                    isDetractor: false,
+                    detractorReason: "暂无贬损风险记录，NPS评分 9分(推荐者)。",
+
+                    potentialProducts: [
+                        { name: "多人保底", status: true, desc: "推荐办理家人副卡" },
+                        { name: "云宽带融合", status: true, desc: "办公云盘需求" },
+                        { name: "异网携转", status: true, desc: "家属异网号转入" },
+                        { name: "高清机顶盒", status: false, desc: "无电视需求" },
+                        { name: "FTTR产品", status: false, desc: "小户型暂不需要" },
+                        { name: "千兆宽带", status: false, desc: "500M已满足" },
+                        { name: "家庭IoT", status: true, desc: "智能音箱/摄像头" },
+                        { name: "视频会员", status: true, desc: "腾讯视频权益需求" },
+                        { name: "Token用户", status: true, desc: "安全认证Token" }
+                    ],
+
+                    // 第9维度为空白 (模拟尚未调研回填)
+                    surveyData: null
+                }
+            }
+        };
+
+        // 当前加载的客户数据
+        let currentCust = customerDatabase["demo1"];
+
+        // 页面初始化
+        window.onload = function() {
+            renderCustomerDetails();
+        };
+
+        // 切换客户数据
+        function loadCustomer(key) {
+            if (customerDatabase[key]) {
+                currentCust = customerDatabase[key];
+                renderCustomerDetails();
+                showToast(`已加载客户：${currentCust.name}`);
+            }
+        }
+
+        // 搜索触发
+        function triggerSearch() {
+            const val = document.getElementById('searchInput').value.trim();
+            if (val === '13901128899' || val.includes('李')) {
+                loadCustomer('demo2');
+            } else {
+                loadCustomer('demo1');
+            }
+        }
+
+        // 渲染主界面客户信息
+        function renderCustomerDetails() {
+            document.getElementById('custName').innerText = currentCust.name;
+            document.getElementById('custInitials').innerText = currentCust.initials;
+            document.getElementById('custPhone').innerText = currentCust.phone;
+            document.getElementById('custVIP').innerText = currentCust.vip;
+            document.getElementById('custStatus').innerText = currentCust.status;
+            document.getElementById('custAddr').innerText = currentCust.address;
+            document.getElementById('planName').innerText = currentCust.planName;
+            document.getElementById('monthlyFee').innerText = currentCust.monthlyFee;
+            document.getElementById('subCards').innerText = currentCust.subCards;
+
+            // 画像速览
+            const qualityCount = Object.values(currentCust.portrait.qualityIssues).filter(i => i.issue).length;
+            document.getElementById('quickQuality').innerText = qualityCount > 0 ? `${qualityCount}项体验质差` : '网络质量优良';
+            document.getElementById('quickBandwidth').innerText = currentCust.portrait.bandwidthNeed;
+            
+            const fttrPot = currentCust.portrait.potentialProducts.find(p => p.name === 'FTTR产品');
+            document.getElementById('quickPotential').innerText = (fttrPot && fttrPot.status) ? 'FTTR千兆潜客' : '常规套餐升档';
+
+            const surveyStatusEl = document.getElementById('quickSurveyStatus');
+            if (currentCust.portrait.surveyData) {
+                surveyStatusEl.className = "font-semibold text-emerald-700 text-xs flex items-center gap-1";
+                surveyStatusEl.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500"></i> 已回填调研';
+            } else {
+                surveyStatusEl.className = "font-semibold text-amber-600 text-xs flex items-center gap-1";
+                surveyStatusEl.innerHTML = '<i class="fa-solid fa-circle-exclamation text-amber-500"></i> 待装维回填';
+            }
+        }
+
+        // 打开 9维 用户家庭画像 Modal
+        function openFamilyPortraitModal() {
+            const p = currentCust.portrait;
+            document.getElementById('modalCustPhone').innerText = currentCust.phone;
+
+            // 1. 渲染重度偏好 (6大类)
+            const prefContainer = document.getElementById('prefContainer');
+            prefContainer.innerHTML = '';
+            const prefKeys = [
+                { id: 'education', label: '在线教育' },
+                { id: 'office', label: '在线办公' },
+                { id: 'liveStream', label: '在线直播' },
+                { id: 'video', label: '在线视频' },
+                { id: 'game', label: '在线游戏' },
+                { id: 'download', label: '上传下载' }
+            ];
+
+            prefKeys.forEach(k => {
+                const item = p.heavyPreferences[k.id];
+                const active = item.active;
+                const div = document.createElement('div');
+                div.className = `p-2.5 rounded-xl border ${active ? 'bg-brand-50/70 border-brand-200 text-brand-900' : 'bg-slate-50 border-slate-100 text-slate-400'} transition-all`;
+                div.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="font-medium text-xs">${k.label}</span>
+                        <span class="text-[10px] px-1.5 py-0.2 rounded ${active ? 'bg-brand-600 text-white font-bold' : 'bg-slate-200 text-slate-500'}">
+                            ${active ? '重度' : '一般'}
+                        </span>
+                    </div>
+                    <div class="text-[10px] opacity-75 mt-1">${item.note}</div>
+                `;
+                prefContainer.appendChild(div);
+            });
+
+            // 2. 渲染体验质差 (对应6大类)
+            const qualityContainer = document.getElementById('qualityContainer');
+            qualityContainer.innerHTML = '';
+            prefKeys.forEach(k => {
+                const q = p.qualityIssues[k.id];
+                const hasIssue = q.issue;
+                const div = document.createElement('div');
+                div.className = `p-2.5 rounded-xl border ${hasIssue ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-slate-50 border-slate-100 text-slate-500'}`;
+                div.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="font-medium text-xs">${k.label}体验</span>
+                        <i class="fa-solid ${hasIssue ? 'fa-triangle-exclamation text-rose-500' : 'fa-circle-check text-emerald-500'} text-xs"></i>
+                    </div>
+                    <div class="text-[10px] ${hasIssue ? 'text-rose-600 font-semibold' : 'text-slate-400'} mt-1">${q.text}</div>
+                `;
+                qualityContainer.appendChild(div);
+            });
+
+            // 3-6 维度
+            document.getElementById('dimConsume').innerText = p.consumeAbility;
+            document.getElementById('dimFlow').innerText = p.flowNeed;
+            document.getElementById('dimTerminal').innerText = p.terminalCapability;
+            document.getElementById('dimBandwidth').innerText = p.bandwidthNeed;
+
+            // 7. 贬损用户
+            const detractorBox = document.getElementById('detractorBox');
+            if (p.isDetractor) {
+                detractorBox.className = "p-3.5 rounded-xl bg-red-50 border border-red-200 text-center";
+                document.getElementById('detractorStatus').className = "font-bold text-red-700 text-sm mb-0.5";
+                document.getElementById('detractorStatus').innerText = "⚠️ 触发贬损用户预警";
+                document.getElementById('detractorReason').innerText = p.detractorReason;
+            } else {
+                detractorBox.className = "p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center";
+                document.getElementById('detractorStatus').className = "font-bold text-emerald-700 text-sm mb-0.5";
+                document.getElementById('detractorStatus').innerText = "✅ 非贬损用户 (满意度良好)";
+                document.getElementById('detractorReason').innerText = p.detractorReason;
+            }
+
+            // 8. 潜客画像 (8大维度 + Token)
+            const potentialGrid = document.getElementById('potentialGrid');
+            potentialGrid.innerHTML = '';
+            p.potentialProducts.forEach(item => {
+                const div = document.createElement('div');
+                div.className = `p-2.5 rounded-xl border text-left ${item.status ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50 border-slate-100 opacity-60'}`;
+                div.innerHTML = `
+                    <div class="flex items-center justify-between mb-0.5">
+                        <span class="font-semibold text-xs ${item.status ? 'text-emerald-900' : 'text-slate-500'}">${item.name}</span>
+                        <span class="text-[10px] font-bold ${item.status ? 'text-emerald-600 bg-white px-1.5 py-0.2 rounded border border-emerald-200' : 'text-slate-400'}">
+                            ${item.status ? '高意向' : '低意向'}
+                        </span>
+                    </div>
+                    <div class="text-[10px] text-slate-500 truncate">${item.desc}</div>
+                `;
+                potentialGrid.appendChild(div);
+            });
+
+            // 9. 装维调研画像 (核心第9维度)
+            renderSurveyDimensionInModal();
+
+            // 显示 Modal
+            document.getElementById('familyPortraitModal').classList.remove('hidden');
+        }
+
+        // 渲染第9维度装维调研展示
+        function renderSurveyDimensionInModal() {
+            const surveyArea = document.getElementById('surveyDisplayArea');
+            const surveyData = currentCust.portrait.surveyData;
+            const deleteBtn = document.getElementById('deleteSurveyBtn');
+            const surveyBtnText = document.getElementById('surveyBtnText');
+
+            if (surveyData) {
+                // 有数据
+                deleteBtn.classList.remove('hidden');
+                surveyBtnText.innerText = "修改调研记录";
+
+                let familyTags = [];
+                if (surveyData.hasElder) familyTags.push('👴 家中有老人');
+                if (surveyData.hasKids) familyTags.push('👶 有学龄小孩');
+                if (surveyData.hasPet) familyTags.push('🐱 养宠物');
+                if (surveyData.hasWorkHome) familyTags.push('💻 居家办公');
+
+                surveyArea.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <span class="text-[11px] text-slate-400 block mb-1">房屋户型及墙体</span>
+                            <span class="font-normal text-xs text-slate-800">${surveyData.houseType}</span>
+                            <div class="text-[10px] text-amber-600 mt-1">${surveyData.wallType}</div>
+                        </div>
+
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <span class="text-[11px] text-slate-400 block mb-1">家庭特征</span>
+                            <div class="flex flex-wrap gap-1">
+                                ${familyTags.length > 0 ? familyTags.map(t => `<span class="px-1.5 py-0.5 bg-white border border-slate-200 text-slate-700 text-[10px] rounded">${t}</span>`).join('') : '<span class="text-xs text-slate-500">常规结构</span>'}
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <span class="text-[11px] text-slate-400 block mb-1">信号暗角盲区</span>
+                            <span class="font-normal text-xs text-rose-600">${surveyData.blindSpot}</span>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <span class="text-[11px] text-slate-400 block mb-1">FTTR施工条件</span>
+                            <span class="font-normal text-xs text-slate-800">${surveyData.fttrCondition}</span>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <span class="text-[11px] text-slate-400 block mb-1">装维现场备注</span>
+                            <span class="font-normal text-xs text-rose-600">${surveyData.remark}</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // 无数据 (空白提示，引导装维人员回填)
+                deleteBtn.classList.add('hidden');
+                surveyBtnText.innerText = "装维一分钟回填";
+
+                surveyArea.innerHTML = `
+                    <div class="p-6 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50 text-center flex flex-col items-center justify-center space-y-2">
+                        <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-clipboard-question"></i>
+                        </div>
+                        <div class="font-bold text-slate-700 text-sm">暂无装维现场调研画像 (第 9 维度为空)</div>
+                        <p class="text-xs text-slate-400 max-w-md">装维人员上门测速时，只需抽 1 分钟勾选户型与常住人口，即可完成第9维度画像回填，显著提升后续营销精准度。</p>
+                        <button onclick="openSurveyModal()" class="mt-2 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow-md transition-all flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>立即进行装维现场回填</span>
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // 关闭 9维 画像 Modal
+        function closeFamilyPortraitModal() {
+            document.getElementById('familyPortraitModal').classList.add('hidden');
+        }
+
+        // 打开 装维调研问卷 Modal
+        function openSurveyModal() {
+            const data = currentCust.portrait.surveyData;
+
+            if (data) {
+                // 回显已填数据 (查 / 改)
+                document.getElementById('fieldHouseType').value = data.houseType || "三居室(100-140㎡)";
+                document.getElementById('fieldWallType').value = data.wallType || "承重墙较多(信号衰减大)";
+                document.getElementById('checkElder').checked = !!data.hasElder;
+                document.getElementById('checkKids').checked = !!data.hasKids;
+                document.getElementById('checkPet').checked = !!data.hasPet;
+                document.getElementById('checkWorkHome').checked = !!data.hasWorkHome;
+                document.getElementById('fieldBlindSpot').value = data.blindSpot || "主卧及卫生间网速衰减严重 (掉帧衰竭)";
+                document.getElementById('fieldFttrCondition').value = data.fttrCondition || "具备暗管拉光纤条件 (推荐隐藏式微缆)";
+                document.getElementById('fieldRemark').value = data.remark || "";
+            } else {
+                // 重置空表单 (增)
+                document.getElementById('surveyForm').reset();
+            }
+
+            document.getElementById('surveyModal').classList.remove('hidden');
+        }
+
+        // 关闭 装维调研问卷 Modal
+        function closeSurveyModal() {
+            document.getElementById('surveyModal').classList.add('hidden');
+        }
+
+        // 保存装维调研表单 (增 / 改)
+        function saveSurveyForm(e) {
+            e.preventDefault();
+
+            const newSurvey = {
+                houseType: document.getElementById('fieldHouseType').value,
+                wallType: document.getElementById('fieldWallType').value,
+                hasElder: document.getElementById('checkElder').checked,
+                hasKids: document.getElementById('checkKids').checked,
+                hasPet: document.getElementById('checkPet').checked,
+                hasWorkHome: document.getElementById('checkWorkHome').checked,
+                blindSpot: document.getElementById('fieldBlindSpot').value,
+                fttrCondition: document.getElementById('fieldFttrCondition').value,
+                remark: document.getElementById('fieldRemark').value || "装维上门现场快速录入完成。"
+            };
+
+            // 更新数据模型
+            currentCust.portrait.surveyData = newSurvey;
+
+            closeSurveyModal();
+            renderCustomerDetails();
+            renderSurveyDimensionInModal();
+            showToast("装维现场调研画像保存成功！");
+        }
+
+        // 删除装维调研数据 (删)
+        function deleteSurveyData() {
+            if (confirm("确定要清空该客户的装维现场调研数据吗？")) {
+                currentCust.portrait.surveyData = null;
+                renderCustomerDetails();
+                renderSurveyDimensionInModal();
+                showToast("已清空装维调研数据");
+            }
+        }
+
+        // 推荐按钮触发
+        function handleRecommend(productName) {
+            showToast(`已提交【${productName}】订购申请，正在调用装维现场开户流程...`);
+        }
+
+        // Toast 消息提示框
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+
 
     <!-- 5. 底部固定工具操作栏 -->
     <footer class="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto bg-white border-t border-gray-200 p-2.5 px-4 flex gap-3 z-30 shadow-lg">
         <button onclick="openModal('calcModal')" class="flex-1 bg-blue-50 hover:bg-blue-100 text-brand-600 border border-brand-500/30 py-2.5 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-all">
             <i class="fa-solid fa-calculator text-sm"></i>
-            <span>详细算账</span>
+            <span>明细对比</span>
         </button>
         <button onclick="openModal('scriptModal')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm py-2.5 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-1.5 transition-all">
             <i class="fa-solid fa-comment-dots text-sm"></i>
@@ -450,7 +1138,7 @@
             isOwner: true,
             mainPhone: "138****5678 (5G智享套餐)",
             subPhones: "138****1234、138****4321",
-            address: "北京市朝阳区****小区3号楼2单元501",
+            address: "北京市朝阳区圣鑫家园小区",
             mainPkg: "5G 智享套餐 (129档)",
             vatPkg: "OTT视频会员、移动爱家(算力主机)",
             bb1: "500M FTTH",
